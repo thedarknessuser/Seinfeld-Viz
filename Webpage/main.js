@@ -6,10 +6,24 @@ var height = 800 - margin.top - margin.bottom;
 // append the svg object to the body of the page
 var svg = d3.select("#force_graph")
 .append("svg")
-  .attr("width", width + margin.left + margin.right)
-  .attr("height", height + margin.top + margin.bottom)
+	.attr("width", width + margin.left + margin.right)
+	.attr("height", height + margin.top + margin.bottom)
 .append("g")
-  .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+	.attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+// Append the marker element
+var marker = svg.append("defs").append("marker");
+marker
+	.attr("id", "head")
+	.attr("orient", "auto")
+	.attr("markerWidth", "3")
+	.attr("markerHeight", "4")
+	.attr("refX", "0.1")
+	.attr("refY", "2");
+marker.append("path")
+	.attr("d", "M0,0 V2 L2,1 Z")
+	.style("fill", "#aaa");
+
 
 d3.csv("../Export_Data/character_info.csv", function(csv) {
 	// Convert csv to objects and numeric data
@@ -56,7 +70,8 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
       .style("stroke", "#aaa")
 			.style("stroke-width", function(d) {return 1 + d.strength})
 			.style("stroke-opacity", 0.5)
-			.style("fill", "none");
+			.style("fill", "none")
+			.style("marker-end", "url(#head)");
 
   // Initialize the nodes
   var node = svg
@@ -118,19 +133,16 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
   // This function is run at each iteration of the force algorithm, updating the nodes position.
   function ticked() {
     link
-        // .attr("x1", function(d) { return d.source.x; })
-        // .attr("y1", function(d) { return d.source.y; })
-        // .attr("x2", function(d) { return d.target.x; })
-        // .attr("y2", function(d) { return d.target.y; });
 		.attr("d", function(d) {
 			var startPos = {x : Number(d.source.x), y : Number(d.source.y)};
-			var endPos = {x : Number(d.target.x), y : Number(d.target.y)};
 			var offset = {x : Number(d.target.x) - Number(d.source.x), y : Number(d.target.y) - Number(d.source.y)};
 			var magnitude = Math.sqrt(Math.pow(offset.x, 2) + Math.pow(offset.y, 2));
 			var direction = {x : offset.x / magnitude, y : offset.y / magnitude};
 			var perp = {x : direction.y, y : direction.x * -1};
-			var midpoint = {x : startPos.x + (direction.x * (magnitude/2)), y : startPos.y + (direction.y * (magnitude/2))};
-			midpoint = {x : midpoint.x + (perp.x * (magnitude/5)), y : midpoint.y + (perp.y * (magnitude/5))}
+			var midpoint = {x : startPos.x + (direction.x * (magnitude * 0.35)), y : startPos.y + (direction.y * (magnitude * 0.35))};
+			midpoint = {x : midpoint.x + (perp.x * (magnitude * 0.2)), y : midpoint.y + (perp.y * (magnitude * 0.2))}
+			var endPos = {x : startPos.x + (direction.x * (magnitude * 0.7)), y : startPos.y + (direction.y * (magnitude * 0.7))};
+			endPos = {x : endPos.x + (perp.x * (magnitude * 0.12)), y : endPos.y + (perp.y * (magnitude * 0.12))}
 
 			// Make our formatted strings for d
 			var m = "M" + startPos.x.toString() + " " + startPos.y.toString() + " ";
