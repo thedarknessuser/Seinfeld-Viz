@@ -49,13 +49,14 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 	
   // Initialize the links
   var link = svg
-    .selectAll("line")
+    .selectAll("path")
     .data(networkJSON.links)
     .enter()
-    .append("line")
+    .append("path")
       .style("stroke", "#aaa")
-			.style("stroke-width", function(d) {return 2 + d.strength/2})
-			.style("stroke-opacity", 0.5);
+			.style("stroke-width", function(d) {return 1 + d.strength})
+			.style("stroke-opacity", 0.5)
+			.style("fill", "none");
 
   // Initialize the nodes
   var node = svg
@@ -63,43 +64,46 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
     .data(networkJSON.nodes)
     .enter()
     .append("circle")
-      .attr("r", 20)
-      .style("fill", "#69b3a2")
-		// .append("title")
-		// 	.text(function(d) {
-		// 		return d.name
-		// 	});
-		.on("mouseover", function(d, i) {
-			var xPosition = parseFloat(d3.select(this).attr("cx"));
-			var yPosition = parseFloat(d3.select(this).attr("cy")) - 25;
-			var current_node = d.id;
-			svg.append("text")
-				.attr("id", "tooltip")
-				.attr("x", xPosition)
-				.attr("y", yPosition)
-				.attr("text-anchor", "middle")
-				.attr("font-family", "sans-serif")
-				.attr("font-size", "11px")
-				.attr("font-weight", "bold")
-				.attr("fill", "black")
-				.text(d.name);
-			svg
-				.selectAll("line")
-				.data(networkJSON.links)
-					.style("stroke", function(d, i) {
-						if (d.source.id == current_node) {
-							return "#ff0101"
-						} else if (d.target.id == current_node) {
-							return "#0be21d"
-						} else {
-							return "#aaa"
-						}
-					});
-		})
-		.on("mouseout", function() {
+		.attr("r", 20)
+		.style("fill", "#69b3a2")
+	.on("mouseover", function(d, i) {
+		var xPosition = parseFloat(d3.select(this).attr("cx"));
+		var yPosition = parseFloat(d3.select(this).attr("cy")) - 25;
+		var current_node = d.id;
+		svg.append("text")
+			.attr("id", "tooltip")
+			.attr("x", xPosition)
+			.attr("y", yPosition)
+			.attr("text-anchor", "middle")
+			.attr("font-family", "sans-serif")
+			.attr("font-size", "11px")
+			.attr("font-weight", "bold")
+			.attr("fill", "black")
+			.text(d.name);
+		svg.selectAll("path").data(networkJSON.links)
+			.style("stroke", function(d) {
+				if (d.source.id == current_node) {
+					return "#ff0101"
+				} else if (d.target.id == current_node) {
+					return "#0be21d"
+				} else {
+					return "#aaa"
+				}
+			})
+			.style("stroke-opacity", function(d) {
+				if (d.source.id == current_node || d.target.id == current_node) {
+					return 0.65;
+				} else {
+					return 0.2;
+				}
+			});
+	})
+	.on("mouseout", function() {
 			d3.select("#tooltip").remove();
-			svg.selectAll("line").style("stroke", "#aaa");
-		});
+			svg.selectAll("path")
+				.style("stroke", "#aaa")
+				.style("stroke-opacity", 0.5);
+	});
 
   // Let's list the force we wanna apply on the network
   var simulation = d3.forceSimulation(networkJSON.nodes)                 // Force algorithm is applied to data.nodes
@@ -114,14 +118,29 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
   // This function is run at each iteration of the force algorithm, updating the nodes position.
   function ticked() {
     link
-        .attr("x1", function(d) { return d.source.x; })
-        .attr("y1", function(d) { return d.source.y; })
-        .attr("x2", function(d) { return d.target.x; })
-        .attr("y2", function(d) { return d.target.y; });
+        // .attr("x1", function(d) { return d.source.x; })
+        // .attr("y1", function(d) { return d.source.y; })
+        // .attr("x2", function(d) { return d.target.x; })
+        // .attr("y2", function(d) { return d.target.y; });
+		.attr("d", function(d) {
+			var startPos = {x : Number(d.source.x), y : Number(d.source.y)};
+			var endPos = {x : Number(d.target.x), y : Number(d.target.y)};
+			var offset = {x : Number(d.target.x) - Number(d.source.x), y : Number(d.target.y) - Number(d.source.y)};
+			var magnitude = Math.sqrt(Math.pow(offset.x, 2) + Math.pow(offset.y, 2));
+			var direction = {x : offset.x / magnitude, y : offset.y / magnitude};
+			var perp = {x : direction.y, y : direction.x * -1};
+			var midpoint = {x : startPos.x + (direction.x * (magnitude/2)), y : startPos.y + (direction.y * (magnitude/2))};
+			midpoint = {x : midpoint.x + (perp.x * (magnitude/5)), y : midpoint.y + (perp.y * (magnitude/5))}
+
+			// Make our formatted strings for d
+			var m = "M" + startPos.x.toString() + " " + startPos.y.toString() + " ";
+			var q = "Q" + midpoint.x.toString() + " " + midpoint.y.toString() + " " + endPos.x.toString() + " " + endPos.y.toString();
+			return m + q;
+		});
 
     node
-         .attr("cx", function (d) { return d.x+6; })
-         .attr("cy", function(d) { return d.y-6; });
+         .attr("cx", function (d) { return d.x; })
+         .attr("cy", function(d) { return d.y; });
   }
 
 });
