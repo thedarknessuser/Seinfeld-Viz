@@ -6,24 +6,10 @@ var height = 800 - margin.top - margin.bottom;
 // append the svg object to the body of the page
 var svg = d3.select("#force_graph")
 .append("svg")
-	.attr("width", width + margin.left + margin.right)
-	.attr("height", height + margin.top + margin.bottom)
+  .attr("width", width + margin.left + margin.right)
+  .attr("height", height + margin.top + margin.bottom)
 .append("g")
-	.attr("transform", "translate(" + margin.left + "," + margin.top + ")");
-
-// Append the marker element
-var marker = svg.append("defs").append("marker");
-marker
-	.attr("id", "head")
-	.attr("orient", "auto")
-	.attr("markerWidth", "3")
-	.attr("markerHeight", "4")
-	.attr("refX", "0.1")
-	.attr("refY", "2");
-marker.append("path")
-	.attr("d", "M0,0 V2 L2,1 Z")
-	.style("fill", "#aaa");
-
+  .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 
 d3.csv("../Export_Data/character_info.csv", function(csv) {
 	// Convert csv to objects and numeric data
@@ -70,8 +56,8 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
       .style("stroke", "#aaa")
 			.style("stroke-width", function(d) {return 1 + d.strength})
 			.style("stroke-opacity", 0.5)
-			.style("fill", "none")
-			.style("marker-end", "url(#head)");
+			.style("stroke-linecap", "round")
+			.style("fill", "none");
 
   // Initialize the nodes
   var node = svg
@@ -139,10 +125,11 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 			var magnitude = Math.sqrt(Math.pow(offset.x, 2) + Math.pow(offset.y, 2));
 			var direction = {x : offset.x / magnitude, y : offset.y / magnitude};
 			var perp = {x : direction.y, y : direction.x * -1};
-			var midpoint = {x : startPos.x + (direction.x * (magnitude * 0.35)), y : startPos.y + (direction.y * (magnitude * 0.35))};
+			var midpoint = {x : startPos.x + (direction.x * (magnitude*0.5)), y : startPos.y + (direction.y * (magnitude*0.5))};
 			midpoint = {x : midpoint.x + (perp.x * (magnitude * 0.2)), y : midpoint.y + (perp.y * (magnitude * 0.2))}
-			var endPos = {x : startPos.x + (direction.x * (magnitude * 0.7)), y : startPos.y + (direction.y * (magnitude * 0.7))};
-			endPos = {x : endPos.x + (perp.x * (magnitude * 0.12)), y : endPos.y + (perp.y * (magnitude * 0.12))}
+			var endPos = {x : Number(d.target.x), y : Number(d.target.y)};
+			endPos = {x : endPos.x - (direction.x * 22), y : endPos.y - (direction.y * 22)} // 20 is the radius of the circle
+			endPos = {x : endPos.x + (perp.x * (magnitude * 0)), y : endPos.y + (perp.y * (magnitude * 0))}
 
 			// Make our formatted strings for d
 			var m = "M" + startPos.x.toString() + " " + startPos.y.toString() + " ";
