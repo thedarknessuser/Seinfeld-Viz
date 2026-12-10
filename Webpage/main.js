@@ -6,10 +6,27 @@ var height = 800 - margin.top - margin.bottom;
 // append the svg object to the body of the page
 var svg = d3.select("#force_graph")
 .append("svg")
-  .attr("width", width + margin.left + margin.right)
-  .attr("height", height + margin.top + margin.bottom)
+	.attr("width", width + margin.left + margin.right)
+	.attr("height", height + margin.top + margin.bottom)
 .append("g")
-  .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+	.attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+// Helper functions
+function computeRadius(node) {
+	var size = node.size;
+
+	if (size > 100000) {
+		return 30;
+	} else if (size > 70000) {
+		return 24;
+	} else if (size > 3000) {
+		return 16;
+	} else if (size > 1000) {
+		return 13;
+	} else {
+		return 10;
+	}
+}
 
 d3.csv("../Export_Data/character_info.csv", function(csv) {
 	// Convert csv to objects and numeric data
@@ -27,7 +44,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 	var networkJSON = {"nodes" : [], "links" : []};
 	csv.forEach(function(item, index1) {
 		// Add the name of the current character as a node
-		networkJSON["nodes"][index1] = {"id" : index1, "name" : item["Character"]};
+		networkJSON["nodes"][index1] = {"id" : index1, "name" : item["Character"], "size" : item["Total Words"]};
 		// Loop through the characters common words and see if any of them contain a chracter name
 		item["Character Words"].forEach(function(word, strength_index) {
 			// Attempt to find index of the word in the character names
@@ -65,7 +82,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
     .data(networkJSON.nodes)
     .enter()
     .append("circle")
-		.attr("r", 20)
+		.attr("r", function(d) {return computeRadius(d)})
 		.style("fill", "#69b3a2")
 	.on("mouseover", function(d, i) {
 		var xPosition = parseFloat(d3.select(this).attr("cx"));
@@ -120,21 +137,38 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
   function ticked() {
     link
 		.attr("d", function(d) {
-			var startPos = {x : Number(d.source.x), y : Number(d.source.y)};
 			var offset = {x : Number(d.target.x) - Number(d.source.x), y : Number(d.target.y) - Number(d.source.y)};
 			var magnitude = Math.sqrt(Math.pow(offset.x, 2) + Math.pow(offset.y, 2));
 			var direction = {x : offset.x / magnitude, y : offset.y / magnitude};
 			var perp = {x : direction.y, y : direction.x * -1};
-			var midpoint = {x : startPos.x + (direction.x * (magnitude*0.5)), y : startPos.y + (direction.y * (magnitude*0.5))};
-			midpoint = {x : midpoint.x + (perp.x * (magnitude * 0.2)), y : midpoint.y + (perp.y * (magnitude * 0.2))}
+
+			var radius_distance = computeRadius(d.target);
+
+			var startPos = {x : Number(d.source.x), y : Number(d.source.y)};
+			var mid1 = {x : startPos.x + (direction.x * (magnitude*0.2)), y : startPos.y + (direction.y * (magnitude*0.2))};
+			mid1 = {x : mid1.x + (perp.x * (magnitude*0.2)), y : mid1.y + (perp.y * (magnitude*0.2))};
+
 			var endPos = {x : Number(d.target.x), y : Number(d.target.y)};
-			endPos = {x : endPos.x - (direction.x * 22), y : endPos.y - (direction.y * 22)} // 20 is the radius of the circle
-			endPos = {x : endPos.x + (perp.x * (magnitude * 0)), y : endPos.y + (perp.y * (magnitude * 0))}
+			endPos = {x : endPos.x - (direction.x * radius_distance), y : endPos.y - (direction.y * radius_distance)};
+			endPos = {x : endPos.x + (perp.x * radius_distance), y : endPos.y + (perp.y * radius_distance)};
+			var mid2 = {x : endPos.x - (direction.x * (magnitude*0.2)), y : endPos.y - (direction.y * (magnitude*0.2))};
+			mid2 = {x : mid2.x + (perp.x * (magnitude*0.2)), y : mid2.y + (perp.y * (magnitude*0.2))};
+
+			// var midpoint = {x : startPos.x + (direction.x * (magnitude*0.5)), y : startPos.y + (direction.y * (magnitude*0.5))};
+			// midpoint = {x : midpoint.x + (perp.x * (magnitude * 0.2)), y : midpoint.y + (perp.y * (magnitude * 0.2))}
+
+			// mid1 = startPos;
+			// mid2 = endPos;
 
 			// Make our formatted strings for d
 			var m = "M" + startPos.x.toString() + " " + startPos.y.toString() + " ";
-			var q = "Q" + midpoint.x.toString() + " " + midpoint.y.toString() + " " + endPos.x.toString() + " " + endPos.y.toString();
-			return m + q;
+			// var q = "Q" + midpoint.x.toString() + " " + midpoint.y.toString() + " " + endPos.x.toString() + " " + endPos.y.toString();
+			var c = "C " + mid1.x.toString() + " " + mid1.y.toString() + ", " + mid2.x.toString() + " " + mid2.y.toString() + ", " + endPos.x.toString() + " " + endPos.y.toString();
+			// console.log(m + c);
+			if (m.includes("Nan") || c.includes("Nan")) {
+				return;
+			}
+			return m + c;
 		});
 
     node
