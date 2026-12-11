@@ -3,6 +3,18 @@ var margin = {top: 10, right: 10, bottom: 10, left: 10}
 var width = 1200 - margin.left - margin.right
 var height = 800 - margin.top - margin.bottom;
 
+// Create title
+d3.select("#force_graph").append("svg")
+	.attr("width", width + margin.left + margin.right)
+	.attr("height", 75)
+	.append("text")
+		.attr("x", width/2)
+		.attr("y", 50)
+		.attr("stroke", "black")
+		.attr("font-size", 50)
+		.attr("text-anchor", "middle")
+		.text("Social Connections in Seinfeld");
+
 // append the svg object to the body of the page
 var svg = d3.select("#force_graph")
 .append("svg")
@@ -17,6 +29,46 @@ svg.append("rect")
 	.style("fill", "#feffc4")
 	.style("stroke", "black")
 	.style("stroke-width", 10);
+
+var legend = svg.append("g").attr("transform", "translate (25 25)");
+
+// Create the legend
+legend.append("text")
+	.attr("x", 0)
+	.attr("y", 10)
+	.attr("stroke", "black")
+	.attr("font-size", 25)
+	.text("Legend");
+legend.append("rect")
+	.attr("x", 0)
+	.attr("y", 25)
+	.attr("width", 25)
+	.attr("height", 25)
+	.style("fill", "#ff0101")
+	.style("stroke", "black")
+	.style("stroke-width", 1);
+legend.append("text")
+	.attr("x", 30)
+	.attr("y", 41)
+	.attr("stroke", "black")
+	.attr("font-size", 15)
+	.attr("font-family", "Times New Roman")
+	.text("This character is talking about another character");
+legend.append("rect")
+	.attr("x", 0)
+	.attr("y", 60)	
+	.attr("width", 25)
+	.attr("height", 25)
+	.style("fill", "#0be21d")
+	.style("stroke", "black")
+	.style("stroke-width", 1);
+legend.append("text")
+	.attr("x", 30)
+	.attr("y", 76)
+	.attr("stroke", "black")
+	.attr("font-size", 15)
+	.attr("font-family", "Times New Roman")
+	.text("This character is being talked about by another character");
 
 // Helper functions
 function computeRadius(node) {
