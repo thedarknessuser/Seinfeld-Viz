@@ -83,7 +83,19 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
     .enter()
     .append("circle")
 		.attr("r", function(d) {return computeRadius(d)})
-		.style("fill", "#69b3a2")
+		.style("fill", function(d, i) {
+			if (i % 4 == 0) {
+				return "#a6cee3"
+			} else if (i % 4 == 1) {
+				return "#fdbf6f"
+			} else if (i % 4 == 2) {
+				return "#cab2d6"
+			} else if (i % 4 == 3) {
+				return "#ffff99"
+			}
+		})
+		.attr("stroke", "black")
+		.attr("stroke-width", 1)
 	.on("mouseover", function(d, i) {
 		var xPosition = parseFloat(d3.select(this).attr("cx"));
 		var yPosition = parseFloat(d3.select(this).attr("cy")) - computeRadius(d) - 5;
