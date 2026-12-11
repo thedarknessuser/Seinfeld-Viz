@@ -1,5 +1,5 @@
 // set the dimensions and margins of the graph
-var margin = {top: 10, right: 30, bottom: 30, left: 40}
+var margin = {top: 10, right: 10, bottom: 10, left: 10}
 var width = 1200 - margin.left - margin.right
 var height = 800 - margin.top - margin.bottom;
 
@@ -9,7 +9,14 @@ var svg = d3.select("#force_graph")
 	.attr("width", width + margin.left + margin.right)
 	.attr("height", height + margin.top + margin.bottom)
 .append("g")
-	.attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+// Create the background
+svg.append("rect")
+	.attr("width", width + margin.left + margin.right)
+	.attr("height", height + margin.top + margin.bottom)
+	.style("fill", "#feffc4")
+	.style("stroke", "black")
+	.style("stroke-width", 10);
 
 // Helper functions
 function computeRadius(node) {
@@ -66,7 +73,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 	
   // Initialize the links
   var link = svg
-    .selectAll("path")
+    .selectAll(".link")
     .data(networkJSON.links)
     .enter()
     .append("path")
@@ -74,11 +81,12 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 			.style("stroke-width", function(d) {return 1 + d.strength})
 			.style("stroke-opacity", 0.5)
 			.style("stroke-linecap", "round")
-			.style("fill", "none");
+			.style("fill", "none")
+			.classed("link", true);
 
   // Initialize the nodes
   var node = svg
-    .selectAll("circle")
+    .selectAll(".node")
     .data(networkJSON.nodes)
     .enter()
     .append("circle")
@@ -97,20 +105,8 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 		.attr("stroke", "black")
 		.attr("stroke-width", 1)
 	.on("mouseover", function(d, i) {
-		var xPosition = parseFloat(d3.select(this).attr("cx"));
-		var yPosition = parseFloat(d3.select(this).attr("cy")) - computeRadius(d) - 5;
 		var current_node = d.id;
-		svg.append("text")
-			.attr("id", "tooltip")
-			.attr("x", xPosition)
-			.attr("y", yPosition)
-			.attr("text-anchor", "middle")
-			.attr("font-family", "sans-serif")
-			.attr("font-size", "11px")
-			.attr("font-weight", "bold")
-			.attr("fill", "black")
-			.text(d.name);
-		svg.selectAll("path").data(networkJSON.links)
+		svg.selectAll(".link").data(networkJSON.links)
 			.style("stroke", function(d) {
 				if (d.source.id == current_node) {
 					return "#ff0101"
@@ -130,60 +126,82 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 	})
 	.on("mouseout", function() {
 			d3.select("#tooltip").remove();
-			svg.selectAll("path")
+			svg.selectAll(".link")
 				.style("stroke", "#aaa")
 				.style("stroke-opacity", 0.5);
 	})
 	.call(d3.drag()
 		.on("start", dragstarted)
 		.on("drag", dragged)
-		.on("end", dragended));
+		.on("end", dragended))
+	.classed("node", true);
 
-  // Let's list the force we wanna apply on the network
-  var simulation = d3.forceSimulation(networkJSON.nodes)                 // Force algorithm is applied to data.nodes
-      .force("link", d3.forceLink()                               // This force provides links between nodes
-            .id(function(d) { return d.id; })                     // This provide  the id of a node
-            .links(networkJSON.links)                                    // and this the list of links
-      )
-      .force("charge", d3.forceManyBody().strength(-400))         // This adds repulsion between nodes. Play with the -400 for the repulsion strength
-      .force("center", d3.forceCenter(width / 2, height / 2))     // This force attracts nodes to the center of the svg area
-      .on("tick", ticked);
-
-  // This function is run at each iteration of the force algorithm, updating the nodes position.
-  function ticked() {
-    link
-		.attr("d", function(d) {
-			var offset = {x : Number(d.target.x) - Number(d.source.x), y : Number(d.target.y) - Number(d.source.y)};
-			var magnitude = Math.sqrt(Math.pow(offset.x, 2) + Math.pow(offset.y, 2));
-			if (magnitude === 0) { // Don't draw a path if we point to ourselves
-				return ""
-			}
-			var direction = {x : offset.x / magnitude, y : offset.y / magnitude};
-			var perp = {x : direction.y, y : direction.x * -1};
-
-			var radius_distance = computeRadius(d.target);
-
-			var startPos = {x : Number(d.source.x), y : Number(d.source.y)};
-			var mid1 = {x : startPos.x + (direction.x * (magnitude*0.2)), y : startPos.y + (direction.y * (magnitude*0.2))};
-			mid1 = {x : mid1.x + (perp.x * (magnitude*0.2)), y : mid1.y + (perp.y * (magnitude*0.2))};
-
-			var endPos = {x : Number(d.target.x), y : Number(d.target.y)};
-			endPos = {x : endPos.x - (direction.x * radius_distance), y : endPos.y - (direction.y * radius_distance)};
-			endPos = {x : endPos.x + (perp.x * radius_distance), y : endPos.y + (perp.y * radius_distance)};
-			var mid2 = {x : endPos.x - (direction.x * (magnitude*0.2)), y : endPos.y - (direction.y * (magnitude*0.2))};
-			mid2 = {x : mid2.x + (perp.x * (magnitude*0.2)), y : mid2.y + (perp.y * (magnitude*0.2))};
-
-			// Make our formatted strings for d
-			var m = "M" + startPos.x.toString() + " " + startPos.y.toString() + " ";
-			// var q = "Q" + midpoint.x.toString() + " " + midpoint.y.toString() + " " + endPos.x.toString() + " " + endPos.y.toString();
-			var c = "C " + mid1.x.toString() + " " + mid1.y.toString() + ", " + mid2.x.toString() + " " + mid2.y.toString() + ", " + endPos.x.toString() + " " + endPos.y.toString();
-			return m + c;
+	// Initialize the names
+	var tooltip = svg.selectAll(".tooltip").data(networkJSON.nodes).enter().append("text")
+		.classed("tooltip", true)
+		.attr("text-anchor", "middle")
+		.attr("font-family", "sans-serif")
+		.attr("font-size", "11px")
+		.attr("font-weight", "bold")
+		.attr("fill", "black")
+		.text(function (d) {
+			return d.name;
 		});
 
-    node
-         .attr("cx", function (d) { return d.x; })
-         .attr("cy", function(d) { return d.y; });
-  }
+	// Let's list the force we wanna apply on the network
+	var simulation = d3.forceSimulation(networkJSON.nodes)                 // Force algorithm is applied to data.nodes
+		.force("link", d3.forceLink()                               // This force provides links between nodes
+				.id(function(d) { return d.id; })                     // This provide  the id of a node
+				.links(networkJSON.links)                                    // and this the list of links
+		)
+		.force("charge", d3.forceManyBody().strength(-400))         // This adds repulsion between nodes. Play with the -400 for the repulsion strength
+		.force("center", d3.forceCenter(width / 2, height / 2))     // This force attracts nodes to the center of the svg area
+		.on("tick", ticked)
+
+  // This function is run at each iteration of the force algorithm, updating the nodes position.
+	function ticked() {
+		link
+			.attr("d", function(d) {
+				var offset = {x : Number(d.target.x) - Number(d.source.x), y : Number(d.target.y) - Number(d.source.y)};
+				var magnitude = Math.sqrt(Math.pow(offset.x, 2) + Math.pow(offset.y, 2));
+				if (magnitude === 0) { // Don't draw a path if we point to ourselves
+					return ""
+				}
+				var direction = {x : offset.x / magnitude, y : offset.y / magnitude};
+				var perp = {x : direction.y, y : direction.x * -1};
+
+				var radius_distance = computeRadius(d.target);
+
+				var startPos = {x : Number(d.source.x), y : Number(d.source.y)};
+				var mid1 = {x : startPos.x + (direction.x * (magnitude*0.2)), y : startPos.y + (direction.y * (magnitude*0.2))};
+				mid1 = {x : mid1.x + (perp.x * (magnitude*0.2)), y : mid1.y + (perp.y * (magnitude*0.2))};
+
+				var endPos = {x : Number(d.target.x), y : Number(d.target.y)};
+				endPos = {x : endPos.x - (direction.x * radius_distance), y : endPos.y - (direction.y * radius_distance)};
+				endPos = {x : endPos.x + (perp.x * radius_distance), y : endPos.y + (perp.y * radius_distance)};
+				var mid2 = {x : endPos.x - (direction.x * (magnitude*0.2)), y : endPos.y - (direction.y * (magnitude*0.2))};
+				mid2 = {x : mid2.x + (perp.x * (magnitude*0.2)), y : mid2.y + (perp.y * (magnitude*0.2))};
+
+				// Make our formatted strings for d
+				var m = "M" + startPos.x.toString() + " " + startPos.y.toString() + " ";
+				// var q = "Q" + midpoint.x.toString() + " " + midpoint.y.toString() + " " + endPos.x.toString() + " " + endPos.y.toString();
+				var c = "C " + mid1.x.toString() + " " + mid1.y.toString() + ", " + mid2.x.toString() + " " + mid2.y.toString() + ", " + endPos.x.toString() + " " + endPos.y.toString();
+				return m + c;
+			});
+
+		node
+			.attr("cx", function (d) { return d.x; })
+			.attr("cy", function(d) { return d.y; });
+		tooltip
+			.attr("x", function(d, i) {
+				var circle = node.filter(function(node) { return node.name === d.name });
+				return parseFloat(circle.attr("cx"));
+			})
+			.attr("y", function(d) {
+				var circle = node.filter(function(node) { return node.name === d.name });
+				return parseFloat(circle.attr("cy")) - computeRadius(d) - 5;
+			})
+	}
 
   	// UI Functions
 	function dragstarted(d) {
