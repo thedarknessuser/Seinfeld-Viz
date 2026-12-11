@@ -1,8 +1,14 @@
+// Get namespace in scope of file
+;(function() {
+
+
 // set the dimensions and margins of the graph
 var margin = {top: 10, right: 10, bottom: 10, left: 10}
 var width = 1200 - margin.left - margin.right
 var height = 800 - margin.top - margin.bottom;
 var currently_dragged = false;
+var sin = 0.0;
+var itr = 0.0;
 
 // Create title
 d3.select("#force_graph").append("svg")
@@ -224,7 +230,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 				var direction = {x : offset.x / magnitude, y : offset.y / magnitude};
 				var perp = {x : direction.y, y : direction.x * -1};
 
-				var radius_distance = computeRadius(d.target);
+				var radius_distance = computeRadius(d.target) + 5;
 
 				var startPos = {x : Number(d.source.x), y : Number(d.source.y)};
 				var mid1 = {x : startPos.x + (direction.x * (magnitude*0.2)), y : startPos.y + (direction.y * (magnitude*0.2))};
@@ -255,6 +261,8 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 				var circle = node.filter(function(node) { return node.name === d.name });
 				return parseFloat(circle.attr("cy")) - computeRadius(d) - 5;
 			})
+		sin = Math.sin(itr);
+		itr += 0.03;
 	}
 
   	// UI Functions
@@ -284,3 +292,5 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 	}
 
 });
+
+})();
