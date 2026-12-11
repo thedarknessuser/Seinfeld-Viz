@@ -2,6 +2,7 @@
 var margin = {top: 10, right: 10, bottom: 10, left: 10}
 var width = 1200 - margin.left - margin.right
 var height = 800 - margin.top - margin.bottom;
+var currently_dragged = false;
 
 // Create title
 d3.select("#force_graph").append("svg")
@@ -157,6 +158,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 		.attr("stroke", "black")
 		.attr("stroke-width", 1)
 	.on("mouseover", function(d, i) {
+		if (currently_dragged) { return } // Don't unlight link when an object is being dragged
 		var current_node = d.id;
 		svg.selectAll(".link").data(networkJSON.links)
 			.style("stroke", function(d) {
@@ -177,7 +179,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 			});
 	})
 	.on("mouseout", function() {
-			d3.select("#tooltip").remove();
+			if (currently_dragged) { return } // Don't unlight link when an object is being dragged
 			svg.selectAll(".link")
 				.style("stroke", "#aaa")
 				.style("stroke-opacity", 0.5);
@@ -260,6 +262,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 		if (!d3.event.active) simulation.alphaTarget(0.3).restart();
 		d.fx = d.x;
 		d.fy = d.y;
+		currently_dragged = true;
 	}
 
 	function dragged(d) {
@@ -277,6 +280,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 		if (!d3.event.active) simulation.alphaTarget(0.0001);
 		d.fx = null;
 		d.fy = null;
+		currently_dragged = false;
 	}
 
 });
