@@ -86,7 +86,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 		.style("fill", "#69b3a2")
 	.on("mouseover", function(d, i) {
 		var xPosition = parseFloat(d3.select(this).attr("cx"));
-		var yPosition = parseFloat(d3.select(this).attr("cy")) - 25;
+		var yPosition = parseFloat(d3.select(this).attr("cy")) - computeRadius(d) - 5;
 		var current_node = d.id;
 		svg.append("text")
 			.attr("id", "tooltip")
@@ -121,7 +121,11 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 			svg.selectAll("path")
 				.style("stroke", "#aaa")
 				.style("stroke-opacity", 0.5);
-	});
+	})
+	.call(d3.drag()
+		.on("start", dragstarted)
+		.on("drag", dragged)
+		.on("end", dragended));
 
   // Let's list the force we wanna apply on the network
   var simulation = d3.forceSimulation(networkJSON.nodes)                 // Force algorithm is applied to data.nodes
@@ -131,7 +135,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
       )
       .force("charge", d3.forceManyBody().strength(-400))         // This adds repulsion between nodes. Play with the -400 for the repulsion strength
       .force("center", d3.forceCenter(width / 2, height / 2))     // This force attracts nodes to the center of the svg area
-      .on("end", ticked);
+      .on("tick", ticked);
 
   // This function is run at each iteration of the force algorithm, updating the nodes position.
   function ticked() {
@@ -139,6 +143,9 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 		.attr("d", function(d) {
 			var offset = {x : Number(d.target.x) - Number(d.source.x), y : Number(d.target.y) - Number(d.source.y)};
 			var magnitude = Math.sqrt(Math.pow(offset.x, 2) + Math.pow(offset.y, 2));
+			if (magnitude === 0) { // Don't draw a path if we point to ourselves
+				return ""
+			}
 			var direction = {x : offset.x / magnitude, y : offset.y / magnitude};
 			var perp = {x : direction.y, y : direction.x * -1};
 
@@ -154,20 +161,10 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 			var mid2 = {x : endPos.x - (direction.x * (magnitude*0.2)), y : endPos.y - (direction.y * (magnitude*0.2))};
 			mid2 = {x : mid2.x + (perp.x * (magnitude*0.2)), y : mid2.y + (perp.y * (magnitude*0.2))};
 
-			// var midpoint = {x : startPos.x + (direction.x * (magnitude*0.5)), y : startPos.y + (direction.y * (magnitude*0.5))};
-			// midpoint = {x : midpoint.x + (perp.x * (magnitude * 0.2)), y : midpoint.y + (perp.y * (magnitude * 0.2))}
-
-			// mid1 = startPos;
-			// mid2 = endPos;
-
 			// Make our formatted strings for d
 			var m = "M" + startPos.x.toString() + " " + startPos.y.toString() + " ";
 			// var q = "Q" + midpoint.x.toString() + " " + midpoint.y.toString() + " " + endPos.x.toString() + " " + endPos.y.toString();
 			var c = "C " + mid1.x.toString() + " " + mid1.y.toString() + ", " + mid2.x.toString() + " " + mid2.y.toString() + ", " + endPos.x.toString() + " " + endPos.y.toString();
-			// console.log(m + c);
-			if (m.includes("Nan") || c.includes("Nan")) {
-				return;
-			}
 			return m + c;
 		});
 
@@ -175,5 +172,29 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
          .attr("cx", function (d) { return d.x; })
          .attr("cy", function(d) { return d.y; });
   }
+
+  	// UI Functions
+	function dragstarted(d) {
+		if (!d3.event.active) simulation.alphaTarget(0.3).restart();
+		d.fx = d.x;
+		d.fy = d.y;
+	}
+
+	function dragged(d) {
+		d.fx = d3.event.x;
+		d.fy = d3.event.y;
+
+		var xPosition = parseFloat(d3.select(this).attr("cx"));
+		var yPosition = parseFloat(d3.select(this).attr("cy")) - computeRadius(d) - 5;
+		d3.select("#tooltip")
+			.attr("x", xPosition)
+			.attr("y", yPosition)
+	}
+
+	function dragended(d) {
+		if (!d3.event.active) simulation.alphaTarget(0.0001);
+		d.fx = null;
+		d.fy = null;
+	}
 
 });
