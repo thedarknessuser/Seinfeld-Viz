@@ -27,6 +27,7 @@ var svg = d3.select("#force_graph")
 	.attr("width", width + margin.left + margin.right)
 	.attr("height", height + margin.top + margin.bottom)
 .append("g")
+	.attr("transform", "translate(" + margin.left + "," + margin.top + ")")
 
 // Create the background
 svg.append("rect")
