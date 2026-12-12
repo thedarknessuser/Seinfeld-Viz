@@ -105,6 +105,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 		csv[i]["Readability"] = Number(csv[i]["Readability"]);
 		csv[i]["Character Words"] = csv[i]["Character Words"].replace("[", "").replace("]", "").split(', ');
 		csv[i]["Character Words"].forEach(function(item, index, arr) {arr[index] = item.slice(1, -1)});
+		csv[i]["Character"] = csv[i]["Character"].slice(0, 1) + csv[i]["Character"].slice(1).toLowerCase();
 	}
 
 	var networkJSON = {"nodes" : [], "links" : []};
@@ -116,7 +117,7 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 			// Attempt to find index of the word in the character names
 			var search_index = -1
 			csv.forEach(function(entry, index2) {
-				if (word.toUpperCase() === entry["Character"]) {
+				if (word.toUpperCase() === entry["Character"].toUpperCase()) {
 					search_index = index2;
 				}
 			});
