@@ -100,8 +100,8 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 		csv[i]["Total Words"] = Number(csv[i]["Total Words"]);
 		csv[i]["Total Lines"] = Number(csv[i]["Total Lines"]);
 		csv[i]["Average Line Length"] = Number(csv[i]["Average Line Length"]);
-		csv[i]["Positive Lines %"] = Number(csv[i]["Positive Lines %"]);
-		csv[i]["Negative Lines %"] = Number(csv[i]["Negative Lines %"]);
+		csv[i]["Positive Lines %"] = Number(csv[i]["Positive Lines %"]) / 100;
+		csv[i]["Negative Lines %"] = Number(csv[i]["Negative Lines %"]) / 100;
 		csv[i]["Readability"] = Number(csv[i]["Readability"]);
 		csv[i]["Character Words"] = csv[i]["Character Words"].replace("[", "").replace("]", "").split(', ');
 		csv[i]["Character Words"].forEach(function(item, index, arr) {arr[index] = item.slice(1, -1)});
@@ -164,9 +164,11 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 		})
 		.attr("stroke", "black")
 		.attr("stroke-width", 1)
-	.on("mouseover", function(d, i) {
+	.on("mouseover", function(d) {
 		if (currently_dragged) { return } // Don't unlight link when an object is being dragged
 		var current_node = d.id;
+		var bar_graph_group = [];
+		bar_graph_group.push(csv[current_node]);
 		svg.selectAll(".link").data(networkJSON.links)
 			.style("stroke", function(d) {
 				if (d.source.id == current_node) {
@@ -179,11 +181,14 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 			})
 			.style("stroke-opacity", function(d) {
 				if (d.source.id == current_node || d.target.id == current_node) {
+					bar_graph_group.push(csv[d.target.id]); // Add to our list of nodes for bar graph
+					bar_graph_group.push(csv[d.source.id]);
 					return 0.65;
 				} else {
 					return 0.2;
 				}
 			});
+		makeBarChart(bar_graph_group);
 	})
 	.on("mouseout", function() {
 			if (currently_dragged) { return } // Don't unlight link when an object is being dragged

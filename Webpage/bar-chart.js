@@ -1,9 +1,13 @@
-// Get namespace in scope of file
-;(function() {
+// Out of namespace
 
 var margin = {top: 10, right: 30, bottom: 20, left: 50},
 width = 1000 - margin.left - margin.right,
 height = 400 - margin.top - margin.bottom;
+var x;
+var y;
+
+// Get namespace in scope of file
+;(function() {
 
 var svg = d3.select("#bar_chart")
     .append("svg")
@@ -30,17 +34,9 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
     groups = ["Jerry", "George", "Kramer", "Elaine", "Carol", "Babu", "Nina", "Jackie", "Soup nazi"];
     var subgroups = ["Positive Lines %", "Negative Lines %"];
 
-    // Make axis
+    // Make y axis
 
-    var x = d3.scaleBand()
-        .domain(groups)
-        .range([0, width])
-        .padding([0.2]);
-    svg.append("g")
-        .attr("transform", "translate(0," + height + ")")
-        .call(d3.axisBottom(x).tickSizeOuter(0));
-
-    var y = d3.scaleLinear()
+    y = d3.scaleLinear()
         .domain([-0.5, 0.5])
         .range([height, 0]);
     svg.append("g")
@@ -61,29 +57,53 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
                 return "M0 " + y(d).toString() + " " + width.toString() + " " + y(d).toString(); 
             });
 
-    var stackedData = d3.stack()
-        .keys(subgroups)(csv);
-
+    // Make placeholder x axis
+    x = d3.scaleBand()
+        .domain([])
+        .range([0, width])
+        .padding([0.2]);
     svg.append("g")
-        .selectAll("rect")
-        .data(csv)
-        .enter()
-        .append("rect")
-            .attr("x", function(d) { return x(d["Character"]) })
-            .attr("y", function(d) { return y(d["Positive Lines %"]) })
-            .attr("rx", 10)
-            .attr("height", function(d) { return y(0) - y(d["Positive Lines %"])})
-            .attr("width", x.bandwidth())
-            .attr("fill", function(d) {
-                // Hide data elements not in the group
-                var inset = false;
-                groups.forEach(function(item) { if (item === d["Character"]) { inset = true } });
-                if (inset) {return "#6ddd76"} else {return "None"}
-            })
+        .attr("transform", "translate(0," + height + ")")
+        .classed("x_axis", true)
+        .call(d3.axisBottom(x).tickSizeOuter(0));
+});
 
+})();
+
+function makeBarChart(data) { // Expected format is an array of objects with Character, Postive Line %, and Negative Line %
+
+    var svg = d3.select("#bar_chart").select("svg").select("g");
+    svg.selectAll(".bar_group").remove(); // Remove the old graph
+    svg.selectAll(".x_axis").remove();
+
+    // Make axis
+    x = d3.scaleBand()
+        .domain(d3.map(data, function(d){return(d["Character"])}).keys())
+        .range([0, width])
+        .padding([0.2]);
     svg.append("g")
+        .attr("transform", "translate(0," + height + ")")
+        .classed("x_axis", true)
+        .call(d3.axisBottom(x).tickSizeOuter(0));
+
+    // Add bars
+    svg.append("g")
+    .classed("bar_group", true)
     .selectAll("rect")
-    .data(csv)
+    .data(data)
+    .enter()
+    .append("rect")
+        .attr("x", function(d) { return x(d["Character"]) })
+        .attr("y", function(d) { return y(d["Positive Lines %"]) })
+        .attr("rx", 10)
+        .attr("height", function(d) { return y(0) - y(d["Positive Lines %"])})
+        .attr("width", x.bandwidth())
+        .attr("fill", "#6ddd76");
+
+    svg.append("g")
+    .classed("bar_group", true)
+    .selectAll("rect")
+    .data(data)
     .enter()
     .append("rect")
         .attr("x", function(d) { return x(d["Character"]) })
@@ -91,29 +111,5 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
         .attr("rx", 10)
         .attr("height", function(d) { return y(0) - y(d["Negative Lines %"]) })
         .attr("width", x.bandwidth())
-        .attr("fill", function(d) {
-            // Hide data elements not in the group
-            var inset = false;
-            groups.forEach(function(item) { if (item === d["Character"]) { inset = true } });
-            if (inset) {return "#ff5d5d"} else {return "None"}
-        });
-
-
-
-
-        // .enter().append("g")
-        //     .attr("fill", function(d) { return color(d.key)} )
-        //     .selectAll("rect")
-        //     .data(function(d) {return d})
-        //     .enter().append("rect")
-        //         .attr("x", function(d) { return x(d.data.group) })
-        //         .attr("y", function(d) { return y(d[1]) })
-        //         .attr("height", function(d) { return Math.abs(y(d[0]) - y(d[1])) })
-        //         .attr("width", x.bandwidth());
-
-    console.log(stackedData);
-    console.log(groups);
-    console.log(subgroups);
-});
-
-})();
+        .attr("fill", "#ff5d5d");
+}
