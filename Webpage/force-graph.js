@@ -3,11 +3,10 @@
 
 
 // set the dimensions and margins of the graph
-var margin = {top: 10, right: 10, bottom: 10, left: 10}
-var width = 1200 - margin.left - margin.right
-var height = 800 - margin.top - margin.bottom;
+var margin = {top: 0, right: 0, bottom: 0, left: 0}
+var width = 1050 - margin.left - margin.right
+var height = 820 - margin.top - margin.bottom;
 var currently_dragged = false;
-var sin = 0.0;
 var itr = 0.0;
 
 // Create title
@@ -37,7 +36,7 @@ svg.append("rect")
 	.style("stroke", "black")
 	.style("stroke-width", 10);
 
-var legend = svg.append("g").attr("transform", "translate (25 25)");
+var legend = svg.append("g").attr("transform", "translate (25 712)");
 
 // Create the legend
 legend.append("text")
@@ -168,6 +167,11 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 		if (currently_dragged) { return } // Don't unlight link when an object is being dragged
 		var current_node = d.id;
 		var bar_graph_group = [];
+		var average_postive = 0.0;
+		var average_negative = 0.0;
+		var postive_sum = 0;
+		var negative_sum = 0;
+		bar_graph_group.push({"Character" : "Average"})
 		bar_graph_group.push(csv[current_node]);
 		svg.selectAll(".link").data(networkJSON.links)
 			.style("stroke", function(d) {
@@ -183,12 +187,21 @@ d3.csv("../Export_Data/character_info.csv", function(csv) {
 				if (d.source.id == current_node || d.target.id == current_node) {
 					bar_graph_group.push(csv[d.target.id]); // Add to our list of nodes for bar graph
 					bar_graph_group.push(csv[d.source.id]);
+					average_postive += csv[d.target.id]["Positive Lines %"];
+					average_postive += csv[d.source.id]["Positive Lines %"];
+					average_negative += csv[d.target.id]["Negative Lines %"];
+					average_negative += csv[d.source.id]["Negative Lines %"];
+					postive_sum += 2;
+					negative_sum += 2;
 					return 0.65;
 				} else {
 					return 0.2;
 				}
 			});
+		bar_graph_group[0]["Positive Lines %"] = average_postive / postive_sum;
+		bar_graph_group[0]["Negative Lines %"] = average_negative / negative_sum;
 		makeBarChart(bar_graph_group);
+		makeWordCloud(csv[d.id]["Character Words"]);
 	})
 	.on("mouseout", function() {
 			if (currently_dragged) { return } // Don't unlight link when an object is being dragged

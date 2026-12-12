@@ -6,13 +6,20 @@
     <title>Seinfeld-Viz</title>
     <!-- <link href="style.css" type="text/css" rel="stylesheet" /> -->
     <script src="https://d3js.org/d3.v4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/holtzy/D3-graph-gallery@master/LIB/d3.layout.cloud.js"></script>
 </head>
 
 <body>
-    <div id="force_graph"></div>
-    <div id="bar_chart"></div>
+    <div style="display: flex;">
+        <div id="force_graph"></div>
+        <div>
+            <div id="word_cloud"></div>
+            <div id="bar_chart"></div>
+        </div>
+    </div>
     <script type="text/javascript" src="force-graph.js"></script>
     <script type="text/javascript" src="bar-chart.js"></script>
+    <script type="text/javascript" src="word-cloud.js"></script>
 </body>
 
 </html>
