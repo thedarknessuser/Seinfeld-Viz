@@ -25,9 +25,16 @@ d3.select("#force_graph").append("svg")
 var svg = d3.select("#force_graph")
 .append("svg")
 	.attr("width", width + margin.left + margin.right)
-	.attr("height", height + margin.top + margin.bottom)
-.append("g")
+	.attr("height", height + margin.top + margin.bottom);
+
+// Add defs and gradient section
+var gradient = svg.append("defs").append("linearGradient").attr("id", "Gradient");
+gradient.append("stop").attr("offset", "0%").attr("stop-color", "white");
+gradient.append("stop").attr("offset", "100%").attr("stop-color", "purple");
+
+svg = svg.append("g")
 	.attr("transform", "translate(" + margin.left + "," + margin.top + ")")
+	
 
 // Create the background
 svg.append("rect")
@@ -37,7 +44,7 @@ svg.append("rect")
 	.style("stroke", "black")
 	.style("stroke-width", 10);
 
-var legend = svg.append("g").attr("transform", "translate (25 712)");
+var legend = svg.append("g").attr("transform", "translate (25 680)");
 
 // Create the legend
 legend.append("text")
@@ -76,6 +83,21 @@ legend.append("text")
 	.attr("font-size", 15)
 	.attr("font-family", "Times New Roman")
 	.text("This character is being talked about by another character");
+legend.append("rect")
+	.attr("x", 0)
+	.attr("y", 95)	
+	.attr("width", 75)
+	.attr("height", 25)
+	.style("fill", "url(#Gradient)")
+	.style("stroke", "black")
+	.style("stroke-width", 1);
+legend.append("text")
+	.attr("x", 80)
+	.attr("y", 111)
+	.attr("stroke", "black")
+	.attr("font-size", 15)
+	.attr("font-family", "Times New Roman")
+	.text("Average length of the character's line (6-15 words)");
 
 // Helper functions
 function computeRadius(node) {
@@ -144,26 +166,17 @@ d3.csv("Webpage/character_info.csv", function(csv) {
 			.style("fill", "none")
 			.classed("link", true);
 
+	var colorRamp = d3.scaleLinear().domain([6, 15.2]).range(["white", "purple"]);
   // Initialize the nodes
-  var node = svg
-    .selectAll(".node")
-    .data(networkJSON.nodes)
-    .enter()
-    .append("circle")
-		.attr("r", function(d) {return computeRadius(d)})
-		.style("fill", function(d, i) {
-			if (i % 4 == 0) {
-				return "#a6cee3"
-			} else if (i % 4 == 1) {
-				return "#fdbf6f"
-			} else if (i % 4 == 2) {
-				return "#cab2d6"
-			} else if (i % 4 == 3) {
-				return "#ffff99"
-			}
-		})
-		.attr("stroke", "black")
-		.attr("stroke-width", 1)
+	var node = svg
+		.selectAll(".node")
+		.data(networkJSON.nodes)
+		.enter()
+		.append("circle")
+			.attr("r", function(d) {return computeRadius(d)})
+			.style("fill", function(d, i) {return colorRamp(csv[d.id]["Average Line Length"])}) // d["Average Line Length"]
+			.attr("stroke", "black")
+			.attr("stroke-width", 1)
 	.on("mouseover", function(d) {
 		if (currently_dragged) { return } // Don't unlight link when an object is being dragged
 		var current_node = d.id;
