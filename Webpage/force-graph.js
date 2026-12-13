@@ -97,7 +97,7 @@ legend.append("text")
 	.attr("stroke", "black")
 	.attr("font-size", 15)
 	.attr("font-family", "Times New Roman")
-	.text("Average length of the character's line (6-15 words)");
+	.text("Average length of the character's lines (6-15 words)");
 
 // Helper functions
 function computeRadius(node) {
