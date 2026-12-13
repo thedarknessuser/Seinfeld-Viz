@@ -1,1 +1,1 @@
-Visualization website for the sitcom "Seinfeld". It is very useful and contributes to humanities knowledge. This is very useful. I hope this is the last push I will need to do.
+Visualization website for the sitcom "Seinfeld". The data can either be ran via the VS Code "Live Server" plugin or found hosted on github pages here: https://thedarknessuser.github.io/Seinfeld-Viz/
