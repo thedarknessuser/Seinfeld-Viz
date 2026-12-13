@@ -94,7 +94,7 @@ function computeRadius(node) {
 	}
 }
 
-d3.csv("../Webpage/character_info.csv", function(csv) {
+d3.csv("Webpage/character_info.csv", function(csv) {
 	// Convert csv to objects and numeric data
 	for (var i = 0; i < csv.length; i++) {
 		csv[i]["Total Words"] = Number(csv[i]["Total Words"]);
