@@ -78,7 +78,9 @@ function makeBarChart(data) { // Expected format is an array of objects with Cha
     svg.append("g")
         .attr("transform", "translate(0," + height + ")")
         .classed("x_axis", true)
-        .call(d3.axisBottom(x).tickSizeOuter(0));
+        .call(d3.axisBottom(x).tickSizeOuter(0))
+    .select(".tick").select("text") // Bold the text of the first element (average)
+        .attr("font-weight", "Bold")
 
     // Add bars
     svg.append("g")
@@ -92,7 +94,7 @@ function makeBarChart(data) { // Expected format is an array of objects with Cha
         .attr("rx", 10)
         .attr("height", function(d) { return y(0) - y(d["Positive Lines %"])})
         .attr("width", x.bandwidth())
-        .attr("fill", function (d) { if (d.Character == "Average") {return "#72faff"} else {return "#6ddd76"}});
+        .attr("fill", "#6ddd76");
 
     svg.append("g")
     .classed("bar_group", true)
@@ -105,5 +107,17 @@ function makeBarChart(data) { // Expected format is an array of objects with Cha
         .attr("rx", 10)
         .attr("height", function(d) { return y(0) - y(d["Negative Lines %"]) })
         .attr("width", x.bandwidth())
-        .attr("fill", function (d) { if (d.Character == "Average") {return "#8b5fd1"} else {return "#ff5d5d"}});
+        .attr("fill", "#ff5d5d");
+    
+    // Add average divding line
+    svg.select(".bar_group").append("path")
+        .attr("stroke", "#aaaaaa")
+        .attr("fill", "none")
+        .attr("stroke-dasharray", "0 6 0")
+        .attr("d", function(d) {
+            var xValue = (x(data[0]["Character"]) + x.bandwidth() + x.bandwidth() * 0.125).toString();
+            return "M" + xValue + " 0 " + xValue + " " + height.toString();
+        });
+
+
 }
