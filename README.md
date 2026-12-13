@@ -1,1 +1,1 @@
-Visualization website for the sitcom "Seinfeld".
+Visualization website for the sitcom "Seinfeld". It is very useful and contributes to humanities knowledge.
